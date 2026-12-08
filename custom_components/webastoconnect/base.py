@@ -20,6 +20,11 @@ from .api import WebastoConnectUpdateCoordinator
 from .const import DOMAIN
 
 
+def _opt_str(value: object) -> str | None:
+    """Return value as str, None stays None (HA 2026.12 DeviceInfo type check)."""
+    return str(value) if value is not None else None
+
+
 def webasto_device_name(device: WebastoDevice, fallback_name: str | None = None) -> str:
     """Return the configured device name."""
     for data in (getattr(device, "dev_data", None), getattr(device, "app_data", None)):
@@ -31,7 +36,7 @@ def webasto_device_name(device: WebastoDevice, fallback_name: str | None = None)
     if fallback_name:
         return fallback_name
 
-    return device.name
+    return str(device.name)
 
 
 @dataclass(frozen=True)
@@ -130,8 +135,8 @@ class WebastoBaseEntity(CoordinatorEntity[DataUpdateCoordinator[None]]):
             "name": self._device_name,
             "model": "ThermoConnect",
             "manufacturer": "Webasto",
-            "hw_version": settings.get("hw_version", "Unknown"),
-            "sw_version": settings.get("sw_version", "Unknown"),
+            "hw_version": _opt_str(settings.get("hw_version", "Unknown")),
+            "sw_version": _opt_str(settings.get("sw_version", "Unknown")),
             "configuration_url": "https://my.webastoconnect.com",
         }
 
